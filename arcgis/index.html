@@ -189,6 +189,32 @@ details[open] summary { margin-bottom: 8px; }
 .blocker h2 { margin: 0; font: 700 20px/1.15 var(--f-display); text-wrap: balance; }
 .blocker p { margin: 0; color: var(--ink-2); }
 .blocker button { justify-self: start; }
+/* ---- Compare: second location panel (right) ---- */
+.labtitle { display: inline-flex; align-items: center; gap: 6px; }
+.labactions { display: inline-flex; gap: 6px; }
+.sitebadge { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 700 11px/1 var(--f-display); letter-spacing: 0; flex: none; }
+.sitebadge.a { background: #f0a73a; color: #1d2528; }
+.sitebadge.b { background: #6f7fe0; color: #fff; }
+.sitebadge.big { width: 26px; height: 26px; font-size: 15px; }
+.cmp-only { display: none !important; }
+body.comparing .cmp-only { display: inline-grid !important; }
+#compare-toggle[aria-pressed=true], #pick-b[aria-pressed=true] { background: #6f7fe0; border-color: #6f7fe0; color: #fff; }
+.search-box .iconbtn:disabled, .btn:disabled { opacity: .45; cursor: default; }
+.panel-b { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); top: max(12px, env(safe-area-inset-top, 0px)); width: 330px;
+  max-height: calc(100% - 200px - env(safe-area-inset-top, 0px)); overflow: visible; }
+.panel-b .body { border-radius: 0 0 10px 10px; overflow-x: hidden; }
+.panel-b .probe-meta, #p-coords { overflow-wrap: anywhere; }
+body.comparing .loading { right: calc(max(12px, env(safe-area-inset-right, 0px)) + 342px); }
+.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cmp th, .cmp td { padding: 5px 6px; border-bottom: 1px solid var(--rule); text-align: left; }
+.cmp th { font-weight: 600; }
+.cmp td { font: 500 12.5px var(--f-mono); font-variant-numeric: tabular-nums; }
+.cmp td:first-child { font: 500 12px var(--f-body); color: var(--ink-2); }
+.cmp .now-sun { color: var(--sun); } .cmp .now-shade { color: var(--shade); } .cmp .now-night { color: var(--ink-2); }
+.cmp-diff { margin: 8px 0 0; font-weight: 600; font-size: 13px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 1000px) and (min-width: 721px) { .panel-b { width: 300px; } body.comparing .loading { right: calc(max(12px, env(safe-area-inset-right, 0px)) + 312px); } }
+
 /* ---- Compass ---- */
 .compass { position: absolute; z-index: 4; right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px)); bottom: max(40px, calc(env(safe-area-inset-bottom, 0px) + 40px));
   width: 92px; display: grid; justify-items: center; gap: 2px; border: 0; padding: 0; background: none; cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
@@ -232,6 +258,22 @@ details[open] summary { margin-bottom: 8px; }
   .compass .stage { width: 64px; height: 64px; perspective: 200px; }
   .compass .disc { width: 58px; height: 58px; }
 }
+/* Compare panel on phones: a sheet at the top (portrait) or a column on the right (landscape) */
+@media (max-width: 720px) and (min-height: 521px) {
+  .panel-b { top: 0; bottom: auto; left: 0; right: 0; width: auto; max-height: 36vh; border-radius: 0 0 14px 14px; border-top: 0; border-bottom: 1px solid var(--rule);
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: 0; }
+  body.comparing #panel { max-height: 40vh; }
+  @supports (height: 1dvh) { .panel-b { max-height: 36dvh; } body.comparing #panel { max-height: 40dvh; } }
+  .panel-b .brand p { display: none; }
+  body.comparing .compass, body.comparing .mapcredit { display: none; }
+  body.comparing .loading { right: 12px; top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 230px); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .panel-b { left: auto; right: max(8px, env(safe-area-inset-right, 0px)); top: max(8px, env(safe-area-inset-top, 0px)); bottom: auto;
+    width: min(300px, 42vw); max-height: calc(100% - 16px); border-radius: 10px; }
+  body.comparing .compass { display: none; }
+  body.comparing .loading { right: auto; left: calc(min(320px, 46vw) + 20px); }
+}
 /* Collapsed panel keeps search, date and time on screen */
 .panel.collapsed .body > section:not(.time) { display: none; }
 .panel.collapsed .body > section.time .sunstats { display: none; }
@@ -270,6 +312,7 @@ details[open] summary { margin-bottom: 8px; }
       <input id="q" type="search" placeholder="Search an NZ address, place or lat, lon" aria-label="Search New Zealand addresses and places"
         role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" enterkeyhint="search">
       <button class="iconbtn" type="submit">Go</button>
+      <button class="iconbtn" type="button" id="zoom-a" disabled title="Zoom the map to location 1">Zoom to</button>
     </div>
     <ul class="results" id="search-results" role="listbox" hidden></ul>
   </form>
@@ -302,7 +345,8 @@ details[open] summary { margin-bottom: 8px; }
     </section>
 
     <section aria-label="Shadow probe">
-      <div class="label">Shadow probe <button class="iconbtn" id="probe-clear" hidden>Clear</button></div>
+      <div class="label"><span class="labtitle"><span class="sitebadge a cmp-only" aria-hidden="true">1</span>Shadow probe</span>
+        <span class="labactions"><button class="iconbtn" id="compare-toggle" type="button" aria-pressed="false" aria-controls="panel-b">Compare</button><button class="iconbtn" id="probe-clear" hidden>Clear</button></span></div>
       <p class="probe-empty" id="probe-empty">Tap any point on the terrain. The probe traces the true terrain horizon out to 80 km and reports sun or shade for the chosen time, plus direct-sun hours for the day.</p>
       <div id="probe-out" hidden>
         <div class="row" style="justify-content:space-between"><span class="status" id="p-status"><i></i><b>–</b></span><span class="probe-meta" id="p-elev">–</span></div>
@@ -398,6 +442,66 @@ details[open] summary { margin-bottom: 8px; }
   </div>
 </aside>
 
+
+<aside class="panel panel-b" id="panel-b" aria-label="Compare: location 2" hidden>
+  <div class="head">
+    <span class="sitebadge b big" aria-hidden="true">2</span>
+    <div class="brand">
+      <h1>Location 2</h1>
+      <p>Same date and time as location 1</p>
+    </div>
+    <button class="iconbtn" id="compare-close" type="button" aria-label="Close compare">Close</button>
+  </div>
+
+  <form class="search" id="search-form-b" role="search" autocomplete="off">
+    <div class="search-box">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q-b" type="search" placeholder="Search location 2, or lat, lon" aria-label="Search for location 2"
+        role="combobox" aria-autocomplete="list" aria-controls="search-results-b" aria-expanded="false" enterkeyhint="search">
+      <button class="iconbtn" type="submit">Go</button>
+      <button class="iconbtn" type="button" id="zoom-b" disabled title="Zoom the map to location 2">Zoom to</button>
+    </div>
+    <ul class="results" id="search-results-b" role="listbox" hidden></ul>
+  </form>
+
+  <div class="body">
+    <section aria-label="Choose location 2">
+      <div class="row">
+        <button class="btn" id="pick-b" type="button" aria-pressed="false">Pick on map</button>
+        <button class="btn" id="zoom-both" type="button" disabled>Show both</button>
+      </div>
+      <p class="hint" id="pick-hint" hidden>Tap the terrain to set location 2. Press Esc to cancel.</p>
+    </section>
+
+    <section aria-label="Comparison">
+      <div class="label">Comparison</div>
+      <p class="probe-empty" id="cmp-empty">Set location 1 in the main panel, then search or pick location 2 here.</p>
+      <div class="cmpwrap" id="cmp-wrap" hidden>
+        <table class="cmp">
+          <thead><tr><th scope="col"><span class="sr">Measure</span></th><th scope="col"><span class="sitebadge a">1</span></th><th scope="col"><span class="sitebadge b">2</span></th></tr></thead>
+          <tbody id="cmp-rows"></tbody>
+        </table>
+        <p class="cmp-diff" id="cmp-diff"></p>
+      </div>
+    </section>
+
+    <section aria-label="Shadow probe, location 2">
+      <div class="label"><span class="labtitle"><span class="sitebadge b" aria-hidden="true">2</span>Shadow probe</span><button class="iconbtn" id="probe-clear-b" hidden>Clear</button></div>
+      <p class="probe-empty" id="probe-empty-b">Search for a place above, or press Pick on map and tap the terrain.</p>
+      <div id="probe-out-b" hidden>
+        <div class="row" style="justify-content:space-between"><span class="status" id="p-status-b"><i></i><b>–</b></span><span class="probe-meta" id="p-elev-b">–</span></div>
+        <p class="probe-meta" id="p-coords-b">–</p>
+        <dl class="sunstats">
+          <div><dt>Direct sun</dt><dd id="p-hours-b">–</dd></div>
+          <div><dt>First sun</dt><dd id="p-first-b">–</dd></div>
+          <div><dt>Last sun</dt><dd id="p-last-b">–</dd></div>
+        </dl>
+        <canvas id="polar-b" width="600" height="600" aria-label="Sun path and horizon at location 2"></canvas>
+      </div>
+      <p class="hint" id="probe-progress-b" hidden>Tracing horizon…</p>
+    </section>
+  </div>
+</aside>
 <div class="loading" id="loading" hidden>Loading tiles 0</div>
 <p class="mapcredit">Powered by Esri · © LINZ CC BY 4.0 · © OSM</p>
 <button class="compass" id="compass" type="button" aria-label="Compass. Press to turn the view to face north.">
@@ -856,7 +960,7 @@ function setTerrain(src) {
   elevLayer = new LinzElevationLayer({ src, factor: state.exag });
   map.ground.layers.removeAll();
   map.ground.layers.add(elevLayer);
-  if (state.probe) runProbe(state.probe.lat, state.probe.lon, state.probe.label);
+  rerunProbes();
 }
 
 /* ---------------- Time wiring ---------------- */
@@ -1396,7 +1500,7 @@ onStationary.push(scheduleBuildings);
 reactiveUtils.watch(() => view.updating, (u) => { if (!u) scheduleBuildings(); });
 $("b-toggle").onclick = (e) => {
   bld.on = !bld.on; e.currentTarget.setAttribute("aria-pressed", bld.on); e.currentTarget.textContent = bld.on ? "On" : "Off";
-  updateBuildings(); if (state.probe) runProbe(state.probe.lat, state.probe.lon, state.probe.label);
+  updateBuildings(); rerunProbes();
 };
 segment("seg-bsrc", (v) => setBldSource(v));
 $("seg-bsrc").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === bldSource));
@@ -1409,36 +1513,58 @@ $("arcgis-apply").onclick = () => {
 };
 $("t-bradius").addEventListener("input", (e) => { bld.radius = +e.target.value; $("o-bradius").textContent = `${(bld.radius / 1000).toFixed(1)} km`; scheduleBuildings(); });
 
-/* ---------------- Shadow probe: terrain horizon trace ---------------- */
+/* ---------------- Shadow probe: terrain horizon trace (location 1, plus location 2 when comparing) ---------------- */
 const RINGS = [{ z: 16, max: 600 }, { z: 14, max: 2500 }, { z: 12, max: 10000 }, { z: 10, max: 30000 }, { z: 8, max: 80000 }];
 const OBS_H = 1.5, K_REFR = 0.13, R_E = 6371000;
-let probeSeq = 0;
 const probeLayer = new GraphicsLayer({ elevationInfo: { mode: "absolute-height" }, listMode: "hide" });
 map.add(probeLayer);
 const lineSym = (color, dashed) => ({ type: "line-3d", symbolLayers: [{ type: "line", size: 3, material: { color }, ...(dashed ? { pattern: { type: "style", style: "dash" } } : {}) }] });
-const probeEnt = new Graphic({ symbol: { type: "point-3d", symbolLayers: [{ type: "icon", size: 11, resource: { primitive: "circle" }, material: { color: "#f0a73a" }, outline: { color: "#1d2528", size: 1.5 } }] } });
-const rayEnt = new Graphic({ symbol: lineSym("#f0a73a", false) });
 function showGraphic(g, on) { if (on && !probeLayer.graphics.includes(g)) probeLayer.add(g); else if (!on && probeLayer.graphics.includes(g)) probeLayer.remove(g); }
+const SITE_COLOR = { A: "#f0a73a", B: "#6f7fe0" };
+const markerSym = (key) => ({ type: "point-3d", symbolLayers: [
+  { type: "icon", size: 19, resource: { primitive: "circle" }, material: { color: SITE_COLOR[key] }, outline: { color: "#1d2528", size: 1.5 } },
+  { type: "text", text: key === "A" ? "1" : "2", size: 9, material: { color: key === "A" ? "#1d2528" : "#ffffff" }, font: { family: "sans-serif", weight: "bold" } },
+] });
+const placeSym = (text) => ({ type: "point-3d", verticalOffset: { screenLength: 30, maxWorldLength: 400 }, callout: { type: "line", size: 1, color: "#ffffff" },
+  symbolLayers: [{ type: "text", text, size: 11, material: { color: "#ffffff" }, halo: { color: "#1d2528", size: 1.5 }, font: { family: "sans-serif", weight: "bold" } }] });
 
-async function runProbe(lat, lon, label) {
-  const seq = ++probeSeq, src = state.terrain;
-  $("probe-progress").hidden = false; $("probe-progress").textContent = "Tracing horizon…";
+/** One analysed location. A lives in the main panel; B in the compare panel. Both share the date and time. */
+function makeSite(key, sfx) {
+  const q = (id) => $(id + sfx);
+  return {
+    key, num: key === "A" ? 1 : 2, seq: 0, probe: null, loc: null, name: "",
+    els: { status: q("p-status"), elev: q("p-elev"), coords: q("p-coords"), hours: q("p-hours"), first: q("p-first"), last: q("p-last"),
+      polar: q("polar"), out: q("probe-out"), empty: q("probe-empty"), progress: q("probe-progress"), clear: q("probe-clear") },
+    point: new Graphic({ symbol: markerSym(key) }), ray: new Graphic({ symbol: lineSym("#f0a73a", false) }), place: new Graphic({}),
+  };
+}
+const sites = { A: makeSite("A", ""), B: makeSite("B", "-b") };
+Object.defineProperty(state, "probe", { get: () => sites.A.probe, configurable: true });
+const compare = { open: false, pickB: false };
+const siteVisible = (S) => S.key === "A" || compare.open;
+function rerunProbes() { for (const S of Object.values(sites)) if (S.probe) runProbe(S.probe.lat, S.probe.lon, S.probe.label, S.key); }
+
+async function runProbe(lat, lon, label, key = "A") {
+  const S = sites[key], E = S.els, seq = ++S.seq, src = state.terrain;
+  S.loc = S.loc && Math.abs(S.loc.lat - lat) < 1e-9 && Math.abs(S.loc.lon - lon) < 1e-9 ? S.loc : { lat, lon, h: null, range: 1800 };
+  updateZoomButtons();
+  E.progress.hidden = false; E.progress.textContent = "Tracing horizon…";
   const mPerDegLat = 111320, mPerDegLon = 111320 * Math.cos(lat * DEG);
   const store = new Map();
   let done = 0;
   await Promise.all(RINGS.map((r) => {
     const dLa = r.max / mPerDegLat, dLo = r.max / mPerDegLon;
     return preload(src, lon - dLo, lat - dLa, lon + dLo, lat + dLa, r.z, store).then(() => {
-      if (seq === probeSeq) $("probe-progress").textContent = `Tracing horizon… ${++done} of ${RINGS.length} detail rings loaded`;
+      if (seq === S.seq) E.progress.textContent = `Tracing horizon… ${++done} of ${RINGS.length} detail rings loaded`;
     });
   }));
-  if (seq !== probeSeq) return;
+  if (seq !== S.seq) return;
   const ground = sampleSync(src, lon, lat, RINGS[0].z, store);
   let near = [], roof = null;
   if (bld.on) {
-    $("probe-progress").textContent = "Tracing horizon… adding buildings within 1 km";
+    E.progress.textContent = "Tracing horizon… adding buildings within 1 km";
     try { near = await buildingsNear(lat, lon, 1000); } catch (e) { near = []; }
-    if (seq !== probeSeq) return;
+    if (seq !== S.seq) return;
     roof = near.find((b) => inPoly(b.rings, lon, lat)) || null;
   }
   const h0 = roof ? roof.top + 0.3 : ground + OBS_H;
@@ -1456,7 +1582,7 @@ async function runProbe(lat, lon, label) {
     }
     horizon[a] = best;
   }
-  if (seq !== probeSeq) return;
+  if (seq !== S.seq) return;
   let bldHz = null;
   const combined = horizon.slice();
   if (near.length) {
@@ -1464,13 +1590,15 @@ async function runProbe(lat, lon, label) {
     for (const b of near) if (b !== roof) addBuildingToHorizon(bldHz, b, lat, lon, h0, mPerDegLat, mPerDegLon);
     for (let a = 0; a < 360; a++) if (bldHz[a] > combined[a]) combined[a] = bldHz[a];
   }
-  state.probe = { lat, lon, ground, obsH: h0, roof, horizon: combined, terrainHz: horizon, bldHz, nBld: near.length, label, dayKey: "" };
-  $("probe-progress").hidden = true;
-  $("probe-empty").hidden = true; $("probe-out").hidden = false; $("probe-clear").hidden = false;
-  $("p-coords").textContent = `${label ? label + " · " : ""}${lat.toFixed(5)}°, ${lon.toFixed(5)}°`;
-  $("p-elev").textContent = roof ? `Roof, ${roof.height.toFixed(1)} m${roof.est ? " (assumed)" : ""} above ground` : `${ground.toFixed(1)} m ${src === "elevation" ? "DEM" : "DSM"}`;
-  probeEnt.geometry = new Point({ longitude: lon, latitude: lat, z: h0 });
-  showGraphic(probeEnt, true);
+  S.probe = { lat, lon, ground, obsH: h0, roof, horizon: combined, terrainHz: horizon, bldHz, nBld: near.length, label, dayKey: "" };
+  if (S.loc.h == null) S.loc.h = ground;
+  E.progress.hidden = true;
+  E.empty.hidden = true; E.out.hidden = false; E.clear.hidden = false;
+  E.coords.textContent = `${label ? label + " · " : ""}${lat.toFixed(5)}°, ${lon.toFixed(5)}°`;
+  E.elev.textContent = roof ? `Roof, ${roof.height.toFixed(1)} m${roof.est ? " (assumed)" : ""} above ground` : `${ground.toFixed(1)} m ${src === "elevation" ? "DEM" : "DSM"}`;
+  S.point.geometry = new Point({ longitude: lon, latitude: lat, z: h0 });
+  showGraphic(S.point, siteVisible(S));
+  updateZoomButtons();
   updateProbe();
 }
 /** Add one building to a horizon profile by casting a ray per degree against its footprint edges. */
@@ -1512,18 +1640,22 @@ function horizonAt(hz, az) {
   return hz[i] * (1 - t) + hz[(i + 1) % 360] * t;
 }
 function updateProbe() {
-  const P = state.probe; if (!P) return;
+  for (const S of Object.values(sites)) if (S.probe && siteVisible(S)) updateSite(S);
+  updateCompare();
+}
+function updateSite(S) {
+  const P = S.probe, E = S.els;
   const date = currentDate();
   const s = solar(date, P.lat, P.lon);
   const hz = horizonAt(P.horizon, s.az), hzT = horizonAt(P.terrainHz, s.az);
-  const st = $("p-status");
   let cls, txt;
   if (s.app < -0.833) { cls = "night"; txt = "Sun below horizon"; }
   else if (s.app <= hzT) { cls = "shade"; txt = "Terrain shadow"; }
   else if (s.app <= hz) { cls = "shade"; txt = "Building shadow"; }
   else { cls = "sun"; txt = "In sun"; }
-  st.className = `status ${cls}`; st.querySelector("b").textContent = txt;
-  st.title = `Sun ${s.app.toFixed(1)}° vs horizon ${hz.toFixed(1)}° (terrain ${hzT.toFixed(1)}°) at azimuth ${s.az.toFixed(0)}°`;
+  P.nowCls = cls; P.nowTxt = txt;
+  E.status.className = `status ${cls}`; E.status.querySelector("b").textContent = txt;
+  E.status.title = `Sun ${s.app.toFixed(1)}° vs horizon ${hz.toFixed(1)}° (terrain ${hzT.toFixed(1)}°) at azimuth ${s.az.toFixed(0)}°`;
 
   const key = `${state.y}-${state.mo}-${state.d}`;
   if (P.dayKey !== key) {
@@ -1534,24 +1666,25 @@ function updateProbe() {
       const q = solar(new Date(t), P.lat, P.lon);
       if (q.app > -0.833 && q.app > horizonAt(P.horizon, q.az)) { lit++; if (!first) first = new Date(t); last = new Date(t); }
     }
-    const open = sunDay(state.y, state.mo, state.d, P.lat, P.lon).len;
-    $("p-hours").textContent = durStr(lit);
-    $("p-hours").title = `Open-sky daylight would be ${durStr(open)}`;
-    $("p-first").textContent = hm(first); $("p-last").textContent = hm(last);
+    P.lit = lit; P.first = first; P.last = last;
+    P.open = sunDay(state.y, state.mo, state.d, P.lat, P.lon).len;
+    E.hours.textContent = durStr(lit);
+    E.hours.title = `Open-sky daylight would be ${durStr(P.open)}`;
+    E.first.textContent = hm(first); E.last.textContent = hm(last);
   }
   // Sun ray on the map
   if (s.app > -0.833) {
     const el = Math.max(s.app, 0) * DEG, az = s.az * DEG, len = 2500;
     const dE = Math.sin(az) * Math.cos(el) * len, dN = Math.cos(az) * Math.cos(el) * len, dU = Math.sin(el) * len;
-    rayEnt.geometry = new Polyline({ hasZ: true, spatialReference: { wkid: 4326 }, paths: [[[P.lon, P.lat, P.obsH],
+    S.ray.geometry = new Polyline({ hasZ: true, spatialReference: { wkid: 4326 }, paths: [[[P.lon, P.lat, P.obsH],
       [P.lon + dE / (111320 * Math.cos(P.lat * DEG)), P.lat + dN / 111320, P.obsH + dU]]] });
-    rayEnt.symbol = cls === "sun" ? lineSym("#f0a73a", false) : lineSym("#9aa8e6", true);
-    showGraphic(rayEnt, true);
-  } else showGraphic(rayEnt, false);
-  drawPolar(P, s);
+    S.ray.symbol = cls === "sun" ? lineSym("#f0a73a", false) : lineSym("#9aa8e6", true);
+    showGraphic(S.ray, true);
+  } else showGraphic(S.ray, false);
+  drawPolar(P, s, E.polar);
 }
-function drawPolar(P, sNow) {
-  const cv = $("polar"), ctx = cv.getContext("2d"), W = cv.width, cx = W / 2, cy = W / 2, R = W / 2 - 34;
+function drawPolar(P, sNow, cv) {
+  const ctx = cv.getContext("2d"), W = cv.width, cx = W / 2, cy = W / 2, R = W / 2 - 34;
   const css = getComputedStyle(document.documentElement);
   const ink = css.getPropertyValue("--ink").trim(), ink2 = css.getPropertyValue("--ink-2").trim(), rule = css.getPropertyValue("--rule").trim();
   const sun = css.getPropertyValue("--sun").trim(), land = css.getPropertyValue("--land").trim(), shade = css.getPropertyValue("--shade").trim();
@@ -1608,11 +1741,130 @@ function drawPolar(P, sNow) {
   ctx.fillStyle = ink2; ctx.font = `500 17px ${css.getPropertyValue("--f-mono")}`;
   ctx.fillText("30°", cx + 6, cy - R * (2 / 3) + 12); ctx.fillText("60°", cx + 6, cy - R / 3 + 12);
 }
-$("probe-clear").onclick = () => {
-  probeSeq++; state.probe = null; showGraphic(probeEnt, false); showGraphic(rayEnt, false);
-  $("probe-out").hidden = true; $("probe-empty").hidden = false; $("probe-clear").hidden = true; $("probe-progress").hidden = true;
-  requestRender();
-};
+function clearSite(S) {
+  S.seq++; S.probe = null; S.loc = null; S.name = "";
+  for (const g of [S.point, S.ray, S.place]) showGraphic(g, false);
+  const E = S.els; E.out.hidden = true; E.empty.hidden = false; E.clear.hidden = true; E.progress.hidden = true;
+  updateZoomButtons(); updateCompare();
+}
+for (const S of Object.values(sites)) S.els.clear.addEventListener("click", () => clearSite(S));
+
+/* ---------------- Compare panel ---------------- */
+function setCompare(open) {
+  compare.open = open;
+  $("panel-b").hidden = !open;
+  document.body.classList.toggle("comparing", open);
+  const t = $("compare-toggle");
+  t.setAttribute("aria-pressed", open); t.textContent = open ? "Comparing" : "Compare";
+  if (!open) setPickB(false);
+  const B = sites.B;
+  showGraphic(B.point, open && !!B.probe); showGraphic(B.place, open && !!B.loc && !!B.name);
+  if (!open) showGraphic(B.ray, false);
+  for (const S of Object.values(sites)) labelSite(S);
+  updateProbe(); updateZoomButtons();
+  if (open && isPhone) setCollapsed(true); // leave room for the map between the two sheets
+  updatePadding();
+  if (open && !B.loc && !isPhone) setTimeout(() => $("q-b").focus(), 50);
+  if (open && B.loc && sites.A.loc) frameBoth();
+}
+/** While comparing, pad the view so "zoom to" and "show both" centre within the map area the panels leave visible. */
+function updatePadding() {
+  if (!compare.open) { view.padding = { top: 0, right: 0, bottom: 0, left: 0 }; return; }
+  const a = $("panel").getBoundingClientRect(), b = $("panel-b").getBoundingClientRect(), W = innerWidth, H = innerHeight;
+  if (isPhone && H > W) view.padding = { top: Math.round(b.bottom), bottom: Math.round(H - a.top), left: 0, right: 0 };
+  else view.padding = { left: Math.round(a.right), right: Math.round(W - b.left), top: 0, bottom: 0 };
+}
+addEventListener("resize", () => updatePadding());
+function setPickB(on) {
+  compare.pickB = on;
+  const b = $("pick-b"); b.setAttribute("aria-pressed", on); b.textContent = on ? "Cancel pick" : "Pick on map";
+  $("pick-hint").hidden = !on;
+  view.container.style.cursor = on ? "crosshair" : "";
+}
+$("compare-toggle").addEventListener("click", () => setCompare(!compare.open));
+$("compare-close").addEventListener("click", () => setCompare(false));
+$("pick-b").addEventListener("click", () => setPickB(!compare.pickB));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && compare.pickB) setPickB(false); });
+
+function updateCompare() {
+  if (!compare.open) return;
+  const A = sites.A.probe, B = sites.B.probe;
+  const ready = A && B && A.lit != null && B.lit != null;
+  $("cmp-wrap").hidden = !ready; $("cmp-empty").hidden = !!ready;
+  if (!ready) {
+    $("cmp-empty").textContent = !A && !B ? "Set location 1 in the main panel, then search or pick location 2 here."
+      : !A ? "Set location 1 in the main panel: search for a place or tap the map."
+      : "Search for location 2 above, or press Pick on map and tap the terrain.";
+    return;
+  }
+  const nowCell = (P) => `<td class="now-${P.nowCls}">${P.nowTxt}</td>`;
+  const rows = [
+    ["Now", nowCell(A), nowCell(B)],
+    ["Direct sun", `<td>${durStr(A.lit)}</td>`, `<td>${durStr(B.lit)}</td>`],
+    ["First sun", `<td>${hm(A.first)}</td>`, `<td>${hm(B.first)}</td>`],
+    ["Last sun", `<td>${hm(A.last)}</td>`, `<td>${hm(B.last)}</td>`],
+    ["Open-sky daylight", `<td>${durStr(A.open)}</td>`, `<td>${durStr(B.open)}</td>`],
+  ];
+  $("cmp-rows").innerHTML = rows.map(([k, a, b]) => `<tr><td>${k}</td>${a}${b}</tr>`).join("");
+  const d = B.lit - A.lit;
+  const km = distM(A, B) / 1000;
+  $("cmp-diff").textContent = `${Math.abs(d) < 1 ? "Both get the same direct sun on this day." : `Location ${d > 0 ? 2 : 1} gets ${durStr(Math.abs(d))} more direct sun on this day.`} ${km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`} apart.`;
+}
+function distM(a, b) {
+  const p1 = a.lat * DEG, p2 = b.lat * DEG, dp = p2 - p1, dl = (b.lon - a.lon) * DEG;
+  const h = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  return 2 * 6371000 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/* ---------------- Zoom to location 1, location 2, or both ---------------- */
+async function groundAt(lat, lon) {
+  try {
+    const store = new Map(), d = 0.002;
+    await preload(state.terrain, lon - d, lat - d, lon + d, lat + d, 14, store);
+    return sampleSync(state.terrain, lon, lat, 14, store);
+  } catch (e) { return 0; }
+}
+/** Same framing as the Cesium build: look at a point from `range` metres away, `pitch` degrees below horizontal. */
+function lookAt(lat, lon, h, range, pitch = 38) {
+  const hd = view.camera.heading, horiz = range * Math.cos(pitch * DEG), up = range * Math.sin(pitch * DEG);
+  return view.goTo(new Camera({
+    position: new Point({ longitude: lon - horiz * Math.sin(hd * DEG) / (111320 * Math.cos(lat * DEG)), latitude: lat - horiz * Math.cos(hd * DEG) / 111320, z: h + up }),
+    heading: hd, tilt: 90 - pitch,
+  }), { duration: 2200 }).catch((e) => { if (e && e.name !== "AbortError") console.warn("goTo", e); });
+}
+async function frameSite(key) {
+  const L = sites[key].loc; if (!L) return;
+  updatePadding();
+  if (L.h == null) L.h = await groundAt(L.lat, L.lon);
+  lookAt(L.lat, L.lon, L.h, L.range || 1800);
+}
+/** Frame both locations: centre on their midpoint, far enough back that both sit comfortably in view. */
+async function frameBoth() {
+  const A = sites.A.loc, B = sites.B.loc; if (!A || !B) return;
+  updatePadding();
+  if (A.h == null) A.h = await groundAt(A.lat, A.lon);
+  if (B.h == null) B.h = await groundAt(B.lat, B.lon);
+  const d = distM(A, B);
+  const pitch = d > 60000 ? 60 : d > 15000 ? 48 : 38;
+  const range = Math.min(1.8e6, Math.max(1500, d * 1.35 + 600));
+  lookAt((A.lat + B.lat) / 2, (A.lon + B.lon) / 2, (A.h + B.h) / 2, range, pitch);
+}
+function updateZoomButtons() {
+  $("zoom-a").disabled = !sites.A.loc;
+  $("zoom-b").disabled = !sites.B.loc;
+  $("zoom-both").disabled = !(sites.A.loc && sites.B.loc);
+}
+$("zoom-a").addEventListener("click", () => frameSite("A"));
+$("zoom-b").addEventListener("click", () => frameSite("B"));
+$("zoom-both").addEventListener("click", () => frameBoth());
+
+function labelSite(S) {
+  if (!S.loc || !S.name) return;
+  const nm = S.name.length > 40 ? S.name.slice(0, 38) + "…" : S.name;
+  S.place.symbol = placeSym(compare.open ? `${S.num} · ${nm}` : nm);
+}
+
+/* Map clicks set location 1, or location 2 while "Pick on map" is on. */
 view.on("click", async (ev) => {
   let hit = null;
   try {
@@ -1624,16 +1876,18 @@ view.on("click", async (ev) => {
   if (!hit) return;
   const lat = hit.latitude, lon = hit.longitude;
   if (lon < 160 || lon > 180 || lat > -30 || lat < -50) { toast("The probe works inside New Zealand, where LINZ elevation data exists."); return; }
-  if (isPhone && $("panel").classList.contains("collapsed")) setCollapsed(false);
-  runProbe(lat, lon);
+  const key = compare.open && compare.pickB ? "B" : "A";
+  if (key === "B") setPickB(false);
+  const S = sites[key];
+  S.loc = { lat, lon, h: Number.isFinite(hit.z) ? hit.z : null, range: 1800 }; S.name = "";
+  showGraphic(S.place, false);
+  if (key === "A" && isPhone && !compare.open && $("panel").classList.contains("collapsed")) setCollapsed(false);
+  runProbe(lat, lon, undefined, key);
 });
 
 /* ---------------- Place search (OpenStreetMap: Photon, falling back to Nominatim), NZ only ---------------- */
 const GEO_BBOX = [166.0, -47.8, 179.0, -34.0]; // minLon, minLat, maxLon, maxLat: mainland NZ and Rakiura
 const inGeoBox = (lat, lon) => lon >= GEO_BBOX[0] && lon <= GEO_BBOX[2] && lat >= GEO_BBOX[1] && lat <= GEO_BBOX[3];
-const qEl = $("q"), listEl = $("search-results");
-let results = [], activeIdx = -1, searchSeq = 0, suggestTimer = null, lastSource = "";
-
 function parseCoords(q) {
   const m = q.match(/^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
   if (!m) return null;
@@ -1669,109 +1923,108 @@ async function nominatim(q, signal) {
       lat: +x.lat, lon: +x.lon, bbox: [b[2], b[0], b[3], b[1]] };
   }).filter((r) => inGeoBox(r.lat, r.lon));
 }
-let searchAbort = null;
-async function geocode(q, allowFallback) {
-  const coords = parseCoords(q);
-  if (coords) { lastSource = ""; return coords; }
-  if (searchAbort) searchAbort.abort();
-  searchAbort = new AbortController();
-  const signal = searchAbort.signal;
-  try {
-    const r = await photon(q, signal); lastSource = "Photon · © OpenStreetMap contributors";
-    if (r.length || !allowFallback) return r;
-  } catch (e) { if (e.name === "AbortError") throw e; if (!allowFallback) throw e; }
-  // Nominatim's usage policy allows searches, not type-ahead, so it is only used on an explicit search.
-  const r = await nominatim(q, signal); lastSource = "Nominatim · © OpenStreetMap contributors";
-  return r;
-}
-function setExpanded(open) { listEl.hidden = !open; qEl.setAttribute("aria-expanded", open); }
-function renderList(msg) {
-  listEl.textContent = "";
-  if (msg) {
-    const li = document.createElement("li"); li.className = "msg"; li.textContent = msg; listEl.appendChild(li);
+
+/** A search box: type-ahead suggestions (Photon), explicit search with Nominatim fallback, keyboard navigation. */
+function makeSearch({ form, input, list, prefix, onPick }) {
+  let results = [], activeIdx = -1, seq = 0, timer = null, abort = null, source = "";
+  const setExpanded = (open) => { list.hidden = !open; input.setAttribute("aria-expanded", open); };
+  async function geocode(q, allowFallback) {
+    const coords = parseCoords(q);
+    if (coords) { source = ""; return coords; }
+    if (abort) abort.abort();
+    abort = new AbortController();
+    const signal = abort.signal;
+    try {
+      const r = await photon(q, signal); source = "Photon · © OpenStreetMap contributors";
+      if (r.length || !allowFallback) return r;
+    } catch (e) { if (e.name === "AbortError") throw e; if (!allowFallback) throw e; }
+    // Nominatim's usage policy allows searches, not type-ahead, so it is only used on an explicit search.
+    const r = await nominatim(q, signal); source = "Nominatim · © OpenStreetMap contributors";
+    return r;
   }
-  results.forEach((r, i) => {
-    const li = document.createElement("li");
-    li.id = `res-${i}`; li.setAttribute("role", "option"); li.setAttribute("aria-selected", i === activeIdx);
-    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
-    const kd = document.createElement("span"); kd.className = "kind"; kd.textContent = r.kind;
-    li.append(nm, kd);
-    if (r.sub) { const sb = document.createElement("span"); sb.className = "sub"; sb.textContent = r.sub; li.appendChild(sb); }
-    li.addEventListener("mousedown", (e) => e.preventDefault());
-    li.addEventListener("click", () => choose(i));
-    listEl.appendChild(li);
+  function render(msg) {
+    list.textContent = "";
+    if (msg) { const li = document.createElement("li"); li.className = "msg"; li.textContent = msg; list.appendChild(li); }
+    results.forEach((r, i) => {
+      const li = document.createElement("li");
+      li.id = `${prefix}-res-${i}`; li.setAttribute("role", "option"); li.setAttribute("aria-selected", i === activeIdx);
+      const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = r.name;
+      const kd = document.createElement("span"); kd.className = "kind"; kd.textContent = r.kind;
+      li.append(nm, kd);
+      if (r.sub) { const sb = document.createElement("span"); sb.className = "sub"; sb.textContent = r.sub; li.appendChild(sb); }
+      li.addEventListener("mousedown", (e) => e.preventDefault());
+      li.addEventListener("click", () => choose(i));
+      list.appendChild(li);
+    });
+    if (results.length && source) { const li = document.createElement("li"); li.className = "src"; li.textContent = source; list.appendChild(li); }
+    input.setAttribute("aria-activedescendant", activeIdx >= 0 ? `${prefix}-res-${activeIdx}` : "");
+    setExpanded(true);
+  }
+  async function run(explicit) {
+    const q = input.value.trim();
+    if (q.length < 3 && !parseCoords(q)) { setExpanded(false); return; }
+    const my = ++seq;
+    if (explicit) { results = []; activeIdx = -1; render("Searching…"); }
+    try {
+      const r = await geocode(q, explicit);
+      if (my !== seq) return;
+      results = r; activeIdx = -1;
+      if (explicit && r.length === 1) { choose(0); return; }
+      render(r.length ? "" : (parseCoords(q) ? "Those coordinates are outside mainland New Zealand." : "No New Zealand matches. Try a street, suburb or place name."));
+    } catch (e) {
+      if (e.name === "AbortError" || my !== seq) return;
+      results = []; render("Search is unavailable right now. Check your connection, or type coordinates such as -43.53, 172.63.");
+    }
+  }
+  function choose(i) {
+    const r = results[i]; if (!r) return;
+    setExpanded(false); input.value = r.sub && r.kind !== "point" ? `${r.name}, ${r.sub.split(", ")[0]}` : r.name; input.blur();
+    results = []; activeIdx = -1; // a pick is final: don't reopen these results on the next focus
+    onPick(r);
+  }
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    if (input.value.trim().length < 3) { seq++; setExpanded(false); return; }
+    timer = setTimeout(() => run(false), 350);
   });
-  if (results.length && lastSource) { const li = document.createElement("li"); li.className = "src"; li.textContent = lastSource; listEl.appendChild(li); }
-  qEl.setAttribute("aria-activedescendant", activeIdx >= 0 ? `res-${activeIdx}` : "");
-  setExpanded(true);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!results.length) return;
+      e.preventDefault();
+      activeIdx = (activeIdx + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length;
+      render(); $(`${prefix}-res-${activeIdx}`)?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Escape") { setExpanded(false); }
+  });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault(); clearTimeout(timer);
+    if (!list.hidden && results.length) { choose(activeIdx >= 0 ? activeIdx : 0); return; }
+    run(true);
+  });
+  input.addEventListener("focus", () => { if (results.length) render(); });
+  document.addEventListener("pointerdown", (e) => { if (!form.contains(e.target)) setExpanded(false); });
 }
-async function runSearch(explicit) {
-  const q = qEl.value.trim();
-  if (q.length < 3 && !parseCoords(q)) { setExpanded(false); return; }
-  const seq = ++searchSeq;
-  if (explicit) { results = []; activeIdx = -1; renderList("Searching…"); }
-  try {
-    const r = await geocode(q, explicit);
-    if (seq !== searchSeq) return;
-    results = r; activeIdx = -1;
-    if (explicit && r.length === 1) { choose(0); return; }
-    renderList(r.length ? "" : (parseCoords(q) ? "Those coordinates are outside mainland New Zealand." : "No New Zealand matches. Try a street, suburb or place name."));
-  } catch (e) {
-    if (e.name === "AbortError" || seq !== searchSeq) return;
-    results = []; renderList("Search is unavailable right now. Check your connection, or type coordinates such as -43.53, 172.63.");
-  }
-}
-function choose(i) {
-  const r = results[i]; if (!r) return;
-  setExpanded(false); qEl.value = r.sub ? `${r.name}, ${r.sub.split(", ")[0]}` : r.name; qEl.blur();
-  goToPlace(r);
-}
-const placeEnt = new Graphic({});
-const placeSym = (text) => ({ type: "point-3d", verticalOffset: { screenLength: 26, maxWorldLength: 400 }, callout: { type: "line", size: 1, color: "#ffffff" },
-  symbolLayers: [{ type: "text", text, size: 11, material: { color: "#ffffff" }, halo: { color: "#1d2528", size: 1.5 }, font: { family: "sans-serif", weight: "bold" } }] });
-async function goToPlace(r) {
+
+/** Put a searched place on the map, frame it (or both locations when comparing), and run its probe. */
+async function goToPlace(r, key = "A") {
+  const S = sites[key];
   const cosLat = Math.cos(r.lat * DEG);
   const span = r.bbox ? Math.max((r.bbox[2] - r.bbox[0]) * 111320 * cosLat, (r.bbox[3] - r.bbox[1]) * 111320) : 0;
   const range = Math.min(60000, Math.max(1800, span * 1.4));
-  let h = 0;
-  try {
-    const store = new Map(), d = 0.002;
-    await preload(state.terrain, r.lon - d, r.lat - d, r.lon + d, r.lat + d, 14, store);
-    h = sampleSync(state.terrain, r.lon, r.lat, 14, store);
-  } catch (e) {}
-  placeEnt.geometry = new Point({ longitude: r.lon, latitude: r.lat, z: h + 2 });
-  placeEnt.symbol = placeSym(r.name.length > 40 ? r.name.slice(0, 38) + "…" : r.name);
-  showGraphic(placeEnt, true);
-  // Same framing as the Cesium build: look at the place from `range` metres away, 38° below horizontal.
-  const hd = view.camera.heading, horiz = range * Math.cos(38 * DEG), up = range * Math.sin(38 * DEG);
-  view.goTo(new Camera({
-    position: new Point({ longitude: r.lon - horiz * Math.sin(hd * DEG) / (111320 * cosLat), latitude: r.lat - horiz * Math.cos(hd * DEG) / 111320, z: h + up }),
-    heading: hd, tilt: 52,
-  }), { duration: 2500 }).catch((e) => { if (e && e.name !== "AbortError") console.warn("goTo", e); });
-  if (isPhone && $("panel").classList.contains("collapsed")) setCollapsed(false);
-  runProbe(r.lat, r.lon, r.name);
+  S.loc = { lat: r.lat, lon: r.lon, h: null, range }; S.name = r.name;
+  updateZoomButtons();
+  const h = await groundAt(r.lat, r.lon);
+  if (!S.loc || S.loc.lat !== r.lat || S.loc.lon !== r.lon) return; // superseded
+  S.loc.h = h;
+  S.place.geometry = new Point({ longitude: r.lon, latitude: r.lat, z: h + 2 });
+  labelSite(S);
+  showGraphic(S.place, siteVisible(S));
+  const other = sites[key === "A" ? "B" : "A"];
+  if (compare.open && other.loc) frameBoth(); else lookAt(r.lat, r.lon, h, range);
+  if (key === "A" && isPhone && !compare.open && $("panel").classList.contains("collapsed")) setCollapsed(false);
+  runProbe(r.lat, r.lon, r.kind === "point" ? undefined : r.name, key);
 }
-qEl.addEventListener("input", () => {
-  clearTimeout(suggestTimer);
-  if (qEl.value.trim().length < 3) { searchSeq++; setExpanded(false); return; }
-  suggestTimer = setTimeout(() => runSearch(false), 350);
-});
-qEl.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-    if (!results.length) return;
-    e.preventDefault();
-    activeIdx = (activeIdx + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length;
-    renderList(); $(`res-${activeIdx}`)?.scrollIntoView({ block: "nearest" });
-  } else if (e.key === "Escape") { setExpanded(false); }
-});
-$("search-form").addEventListener("submit", (e) => {
-  e.preventDefault(); clearTimeout(suggestTimer);
-  if (!listEl.hidden && results.length) { choose(activeIdx >= 0 ? activeIdx : 0); return; }
-  runSearch(true);
-});
-qEl.addEventListener("focus", () => { if (results.length) renderList(); });
-document.addEventListener("pointerdown", (e) => { if (!$("search-form").contains(e.target)) setExpanded(false); });
-$("probe-clear").addEventListener("click", () => { showGraphic(placeEnt, false); });
+makeSearch({ form: $("search-form"), input: $("q"), list: $("search-results"), prefix: "a", onPick: (r) => goToPlace(r, "A") });
+makeSearch({ form: $("search-form-b"), input: $("q-b"), list: $("search-results-b"), prefix: "b", onPick: (r) => goToPlace(r, "B") });
 
 /* ---------------- Cast shadows: custom render pass ----------------
    ArcGIS's built-in shadows are pale and terrain never casts them, so this pass reproduces the Cesium build:
@@ -2090,8 +2343,8 @@ view.when(() => {
   readCamera(); updateCompass(); updateHaze(); updateHazeGround(); scheduleBuildings(); applyTime();
 });
 // Exposed for testing from the console.
-Object.assign(window, { atarangi: { view, map, state, bld, haze, flyTo, runProbe, updateBuildings, viewCentre, applyTime, setWxHaze: updateHaze } });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (state.probe) updateProbe(); });
+Object.assign(window, { atarangi: { view, map, state, bld, haze, flyTo, runProbe, updateBuildings, viewCentre, applyTime, setWxHaze: updateHaze, sites, setCompare, goToPlace, frameSite, frameBoth } });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => updateProbe());
 </script>
 </body>
 </html>

@@ -155,7 +155,7 @@ select { font-family: var(--f-body); }
 .status.night { background: var(--field); color: var(--ink-2); }
 .status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .probe-meta { font: 500 12px var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-#polar { width: 100%; max-width: 300px; aspect-ratio: 1; justify-self: center; display: block; }
+#polar, #polar-b { width: 100%; max-width: 300px; aspect-ratio: 1; justify-self: center; display: block; margin-inline: auto; }
 .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--ink-2); justify-content: center; }
 .legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; border-radius: 2px; }
 details summary { cursor: pointer; font: 600 11px var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
@@ -201,7 +201,7 @@ body.comparing .cmp-only { display: inline-grid !important; }
 #compare-toggle[aria-pressed=true], #pick-b[aria-pressed=true] { background: #6f7fe0; border-color: #6f7fe0; color: #fff; }
 .search-box .iconbtn:disabled, .btn:disabled { opacity: .45; cursor: default; }
 .panel-b { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); top: max(12px, env(safe-area-inset-top, 0px)); width: 330px;
-  max-height: calc(100% - 200px - env(safe-area-inset-top, 0px)); overflow: visible; }
+  max-height: calc(100% - 280px - env(safe-area-inset-top, 0px)); overflow: visible; }
 .panel-b .body { border-radius: 0 0 10px 10px; overflow-x: hidden; }
 .panel-b .probe-meta, #p-coords { overflow-wrap: anywhere; }
 body.comparing .loading { right: calc(max(12px, env(safe-area-inset-right, 0px)) + 342px); }
@@ -215,6 +215,17 @@ body.comparing .loading { right: calc(max(12px, env(safe-area-inset-right, 0px))
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 1000px) and (min-width: 721px) { .panel-b { width: 300px; } body.comparing .loading { right: calc(max(12px, env(safe-area-inset-right, 0px)) + 312px); } }
 
+/* ---- Zoom buttons and scale bar (bottom right, Google Maps style) ---- */
+.zoombtns { position: absolute; z-index: 4; right: max(34px, calc(env(safe-area-inset-right, 0px) + 30px)); bottom: max(178px, calc(env(safe-area-inset-bottom, 0px) + 178px));
+  display: grid; background: var(--panel-solid); border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.28); overflow: hidden; }
+.zoombtns button { width: 40px; height: 40px; border: 0; background: transparent; color: var(--ink); font: 500 22px/1 var(--f-body); cursor: pointer; }
+.zoombtns button + button { border-top: 1px solid var(--rule); }
+.zoombtns button:hover { background: var(--field); }
+.scalebar { position: absolute; z-index: 3; right: max(132px, calc(env(safe-area-inset-right, 0px) + 128px)); bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+  display: grid; justify-items: end; gap: 1px; padding: 3px 6px 3px; border-radius: 4px; background: rgba(255,255,255,.82); color: #1d2528;
+  font: 500 11px/1.1 var(--f-body); pointer-events: none; font-variant-numeric: tabular-nums; }
+.scalebar #sb-line { display: block; height: 5px; border: 2px solid #1d2528; border-top: 0; width: 80px; }
+.scalebar .sb-ratio { font: 500 10.5px var(--f-mono); color: #3b4648; }
 /* ---- Compass ---- */
 .compass { position: absolute; z-index: 4; right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px)); bottom: max(40px, calc(env(safe-area-inset-bottom, 0px) + 40px));
   width: 92px; display: grid; justify-items: center; gap: 2px; border: 0; padding: 0; background: none; cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent; }
@@ -244,6 +255,10 @@ body.comparing .loading { right: calc(max(12px, env(safe-area-inset-right, 0px))
   .compass .stage { width: 64px; height: 64px; perspective: 200px; }
   .compass .disc { width: 58px; height: 58px; }
   .compass .readout { font-size: 10.5px; padding: 1px 6px; }
+  .zoombtns { right: max(18px, calc(env(safe-area-inset-right, 0px) + 16px)); bottom: auto; top: max(150px, calc(env(safe-area-inset-top, 0px) + 146px)); }
+  .zoombtns button { width: 44px; height: 44px; }
+  .scalebar { right: auto; left: max(8px, env(safe-area-inset-left, 0px)); bottom: auto; top: max(26px, calc(env(safe-area-inset-top, 0px) + 24px)); justify-items: start; }
+  body.comparing .zoombtns, body.comparing .scalebar { display: none; }
 }
 /* ---- Phone landscape: compact side panel ---- */
 @media (max-height: 520px) and (orientation: landscape) {
@@ -271,8 +286,10 @@ body.comparing .loading { right: calc(max(12px, env(safe-area-inset-right, 0px))
 @media (max-height: 520px) and (orientation: landscape) {
   .panel-b { left: auto; right: max(8px, env(safe-area-inset-right, 0px)); top: max(8px, env(safe-area-inset-top, 0px)); bottom: auto;
     width: min(300px, 42vw); max-height: calc(100% - 16px); border-radius: 10px; }
-  body.comparing .compass { display: none; }
+  body.comparing .compass, body.comparing .zoombtns { display: none; }
   body.comparing .loading { right: auto; left: calc(min(320px, 46vw) + 20px); }
+  .zoombtns { bottom: max(120px, calc(env(safe-area-inset-bottom, 0px) + 116px)); right: max(22px, calc(env(safe-area-inset-right, 0px) + 18px)); }
+  .scalebar { right: max(96px, calc(env(safe-area-inset-right, 0px) + 92px)); bottom: max(26px, calc(env(safe-area-inset-bottom, 0px) + 24px)); }
 }
 /* Collapsed panel keeps search, date and time on screen */
 .panel.collapsed .body > section:not(.time) { display: none; }
@@ -382,7 +399,7 @@ body.comparing .loading { right: calc(max(12px, env(safe-area-inset-right, 0px))
         <button data-v="linz" aria-pressed="false">LINZ LiDAR</button>
       </div>
       <div class="slider"><span>Radius</span><input type="range" id="t-bradius" min="400" max="3000" step="100" value="1200" aria-label="Building load radius around the view centre"><output id="o-bradius">1.2 km</output></div>
-      <p class="probe-meta" id="b-status">Zoom in below about 9 km to load buildings.</p>
+      <p class="probe-meta" id="b-status">Zoom in past 1:18,000 to show buildings and shadows.</p>
       <div class="legend" style="justify-content:flex-start"><span><i class="sw" style="background:#ece6da"></i>Height from LiDAR</span><span><i class="sw" style="background:#d9b98c"></i>No LiDAR match, assumed 4 m</span></div>
       <p class="hint">Esri 3D buildings stream from Esri's buildings scene service. LINZ LiDAR buildings use LINZ NZ Building Outlines, with each height taken as the LINZ DSM minus the DEM inside the footprint; radius and colours apply to these. The shadow probe always uses the LINZ footprints and heights. Keep the DEM elevation model while buildings are on, since the DSM already contains them. Set Range to 5 km or less for crisp building shadows.</p>
     </section>
@@ -504,6 +521,15 @@ body.comparing .loading { right: calc(max(12px, env(safe-area-inset-right, 0px))
 </aside>
 <div class="loading" id="loading" hidden>Loading tiles 0</div>
 <p class="mapcredit">Powered by Esri · © LINZ CC BY 4.0 · © OSM</p>
+<div class="zoombtns" role="group" aria-label="Zoom">
+  <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+  <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+</div>
+<div class="scalebar" id="scalebar" title="Map scale at the centre of the view">
+  <div class="sb-top"><span id="sb-label">–</span></div>
+  <i id="sb-line"></i>
+  <div class="sb-ratio" id="sb-ratio">–</div>
+</div>
 <button class="compass" id="compass" type="button" aria-label="Compass. Press to turn the view to face north.">
   <div class="stage"><div class="disc" id="compass-disc">
     <svg viewBox="-50 -50 100 100" aria-hidden="true">
@@ -914,9 +940,17 @@ const map = new EsriMap({
   ground: new Ground({ layers: [elevLayer], surfaceColor: "#16303a" }),
 });
 const start = PRESETS[0];
+/** Opening view: all of New Zealand from overhead, offset so it sits in the map area the panel leaves visible. */
+function nzOverviewCamera() {
+  const portrait = isPhone && innerHeight > innerWidth;
+  const pos = portrait ? { longitude: 172.9, latitude: -46.0, z: 1.45e6 } // bottom sheet covers the lower part of the screen
+    : isPhone ? { longitude: 170.6, latitude: -41.4, z: 2.0e6 }
+    : { longitude: 170.2, latitude: -41.3, z: 2.5e6 };                    // side panel covers the left of the screen
+  return new Camera({ position: new Point(pos), heading: 0, tilt: 0 });
+}
 const view = new SceneView({
   container: "map", map, viewingMode: "global", qualityProfile: QUALITY[quality.level].profile,
-  camera: new Camera({ position: new Point({ longitude: start.lon, latitude: start.lat, z: start.h }), heading: start.hd, tilt: 90 + start.p }),
+  camera: nzOverviewCamera(),
   environment: {
     lighting: { type: "sun", date: new Date(), directShadowsEnabled: false, displayUTCOffset: 13 }, // cast shadows come from the custom pass below
     atmosphereEnabled: true, starsEnabled: true,
@@ -1445,7 +1479,8 @@ function pruneBuildings() {
   }
 }
 function refreshBldStatus(msg) {
-  if (msg) { $("b-status").textContent = msg; return; }
+  if (msg !== undefined) bld.statusMsg = msg; // a "switched off" message stays until buildings are active again
+  if (bld.statusMsg) { $("b-status").textContent = bld.statusMsg; return; }
   let n = 0, est = 0, pending = 0;
   for (const k of bld.want) {
     const t = bld.tiles.get(k);
@@ -1456,7 +1491,17 @@ function refreshBldStatus(msg) {
 }
 let bldTimer = null;
 function scheduleBuildings() { clearTimeout(bldTimer); bldTimer = setTimeout(updateBuildings, 250); }
+/** Buildings and cast shadows are only drawn at 1:18,000 or closer. */
+const DETAIL_SCALE = 18000;
+const detailOn = () => Number.isFinite(view.scale) && view.scale <= DETAIL_SCALE;
 function updateBuildings() {
+  if (!detailOn()) {
+    esriBld.visible = false;
+    bld.want = new Set(); bld.active = false;
+    for (const t of bld.tiles.values()) setTileShown(t, false);
+    refreshBldStatus(!bld.on ? "Buildings are off." : "Zoom in past 1:18,000 to show buildings and shadows.");
+    return;
+  }
   if (bldSource === "esri" && esriBld.loadStatus !== "failed") {
     esriBld.visible = bld.on && state.exag === 1;
     bld.want = new Set(); bld.active = false;
@@ -1484,6 +1529,7 @@ function updateBuildings() {
   bld.want = new Set(want.map((t) => `${t.x}/${t.y}`));
   for (const t of bld.tiles.values()) if (t.shown) setTileShown(t, bld.want.has(t.k));
   for (const t of want) ensureBuildingTile(t.x, t.y);
+  bld.statusMsg = "";
   pruneBuildings(); refreshBldStatus(); requestRender();
 }
 /** Buildings within R metres of a point, loading their tiles if needed (used by the probe). */
@@ -1519,13 +1565,21 @@ const OBS_H = 1.5, K_REFR = 0.13, R_E = 6371000;
 const probeLayer = new GraphicsLayer({ elevationInfo: { mode: "absolute-height" }, listMode: "hide" });
 map.add(probeLayer);
 const lineSym = (color, dashed) => ({ type: "line-3d", symbolLayers: [{ type: "line", size: 3, material: { color }, ...(dashed ? { pattern: { type: "style", style: "dash" } } : {}) }] });
-function showGraphic(g, on) { if (on && !probeLayer.graphics.includes(g)) probeLayer.add(g); else if (!on && probeLayer.graphics.includes(g)) probeLayer.remove(g); }
+// Markers and their labels sit on the scene surface (ground or roof) at the same point, so a label's leader
+// line always runs to its marker. Sun rays stay in absolute heights.
+const markerLayer = new GraphicsLayer({ elevationInfo: { mode: "relative-to-scene" }, listMode: "hide" });
+map.add(markerLayer);
+const onMarkerLayer = new WeakSet();
+function showGraphic(g, on) {
+  const L = onMarkerLayer.has(g) ? markerLayer : probeLayer;
+  if (on && !L.graphics.includes(g)) L.add(g); else if (!on && L.graphics.includes(g)) L.remove(g);
+}
 const SITE_COLOR = { A: "#f0a73a", B: "#6f7fe0" };
 const markerSym = (key) => ({ type: "point-3d", symbolLayers: [
   { type: "icon", size: 19, resource: { primitive: "circle" }, material: { color: SITE_COLOR[key] }, outline: { color: "#1d2528", size: 1.5 } },
   { type: "text", text: key === "A" ? "1" : "2", size: 9, material: { color: key === "A" ? "#1d2528" : "#ffffff" }, font: { family: "sans-serif", weight: "bold" } },
 ] });
-const placeSym = (text) => ({ type: "point-3d", verticalOffset: { screenLength: 30, maxWorldLength: 400 }, callout: { type: "line", size: 1, color: "#ffffff" },
+const placeSym = (text) => ({ type: "point-3d", verticalOffset: { screenLength: 34, maxWorldLength: 1e7, minWorldLength: 0 }, callout: { type: "line", size: 1.5, color: "#ffffff", border: { color: "#1d2528" } },
   symbolLayers: [{ type: "text", text, size: 11, material: { color: "#ffffff" }, halo: { color: "#1d2528", size: 1.5 }, font: { family: "sans-serif", weight: "bold" } }] });
 
 /** One analysed location. A lives in the main panel; B in the compare panel. Both share the date and time. */
@@ -1538,7 +1592,9 @@ function makeSite(key, sfx) {
     point: new Graphic({ symbol: markerSym(key) }), ray: new Graphic({ symbol: lineSym("#f0a73a", false) }), place: new Graphic({}),
   };
 }
+const sitePoint = (lat, lon) => new Point({ longitude: lon, latitude: lat, z: 0 });
 const sites = { A: makeSite("A", ""), B: makeSite("B", "-b") };
+for (const S of Object.values(sites)) { onMarkerLayer.add(S.point); onMarkerLayer.add(S.place); }
 Object.defineProperty(state, "probe", { get: () => sites.A.probe, configurable: true });
 const compare = { open: false, pickB: false };
 const siteVisible = (S) => S.key === "A" || compare.open;
@@ -1596,7 +1652,8 @@ async function runProbe(lat, lon, label, key = "A") {
   E.empty.hidden = true; E.out.hidden = false; E.clear.hidden = false;
   E.coords.textContent = `${label ? label + " · " : ""}${lat.toFixed(5)}°, ${lon.toFixed(5)}°`;
   E.elev.textContent = roof ? `Roof, ${roof.height.toFixed(1)} m${roof.est ? " (assumed)" : ""} above ground` : `${ground.toFixed(1)} m ${src === "elevation" ? "DEM" : "DSM"}`;
-  S.point.geometry = new Point({ longitude: lon, latitude: lat, z: h0 });
+  S.point.geometry = sitePoint(lat, lon);
+  if (S.name) { S.place.geometry = sitePoint(lat, lon); showGraphic(S.place, siteVisible(S)); }
   showGraphic(S.point, siteVisible(S));
   updateZoomButtons();
   updateProbe();
@@ -1763,18 +1820,17 @@ function setCompare(open) {
   for (const S of Object.values(sites)) labelSite(S);
   updateProbe(); updateZoomButtons();
   if (open && isPhone) setCollapsed(true); // leave room for the map between the two sheets
-  updatePadding();
   if (open && !B.loc && !isPhone) setTimeout(() => $("q-b").focus(), 50);
   if (open && B.loc && sites.A.loc) frameBoth();
 }
-/** While comparing, pad the view so "zoom to" and "show both" centre within the map area the panels leave visible. */
-function updatePadding() {
-  if (!compare.open) { view.padding = { top: 0, right: 0, bottom: 0, left: 0 }; return; }
+/** Screen space the panels cover while comparing. The view itself keeps its full size and proportions;
+    framing just aims the camera so the locations land in the uncovered gap. */
+function panelInsets() {
+  if (!compare.open) return null;
   const a = $("panel").getBoundingClientRect(), b = $("panel-b").getBoundingClientRect(), W = innerWidth, H = innerHeight;
-  if (isPhone && H > W) view.padding = { top: Math.round(b.bottom), bottom: Math.round(H - a.top), left: 0, right: 0 };
-  else view.padding = { left: Math.round(a.right), right: Math.round(W - b.left), top: 0, bottom: 0 };
+  if (isPhone && H > W) return { left: 0, right: 0, top: Math.max(0, b.bottom), bottom: Math.max(0, H - a.top) };
+  return { left: Math.max(0, a.right), right: Math.max(0, W - b.left), top: 0, bottom: 0 };
 }
-addEventListener("resize", () => updatePadding());
 function setPickB(on) {
   compare.pickB = on;
   const b = $("pick-b"); b.setAttribute("aria-pressed", on); b.textContent = on ? "Cancel pick" : "Pick on map";
@@ -1824,8 +1880,21 @@ async function groundAt(lat, lon) {
     return sampleSync(state.terrain, lon, lat, 14, store);
   } catch (e) { return 0; }
 }
-/** Same framing as the Cesium build: look at a point from `range` metres away, `pitch` degrees below horizontal. */
-function lookAt(lat, lon, h, range, pitch = 38) {
+/** Same framing as the Cesium build: look at a point from `range` metres away, `pitch` degrees below horizontal.
+    With `inset` (panels covering part of the screen), the range grows to fit the uncovered area and the aim point
+    shifts so the location appears in the middle of that area. */
+function lookAt(lat, lon, h, range, pitch = 38, inset = null) {
+  if (inset) {
+    const W = innerWidth, H = innerHeight;
+    const frac = Math.max(0.3, Math.min((W - inset.left - inset.right) / W, (H - inset.top - inset.bottom) / H));
+    range /= frac;
+    const fov = (view.camera.fov || 55) * DEG, mpp = 2 * range * Math.tan(fov / 2) / Math.max(W, H); // metres per pixel at the target
+    const hdr = view.camera.heading * DEG;
+    const dx = (inset.left - inset.right) / 2 * mpp;                                         // gap centre right of screen centre
+    const dy = (inset.top - inset.bottom) / 2 * mpp / Math.max(0.35, Math.sin(pitch * DEG)); // gap centre below screen centre
+    const e = -Math.cos(hdr) * dx + Math.sin(hdr) * dy, n = Math.sin(hdr) * dx + Math.cos(hdr) * dy;
+    lon += e / (111320 * Math.cos(lat * DEG)); lat += n / 111320;
+  }
   const hd = view.camera.heading, horiz = range * Math.cos(pitch * DEG), up = range * Math.sin(pitch * DEG);
   return view.goTo(new Camera({
     position: new Point({ longitude: lon - horiz * Math.sin(hd * DEG) / (111320 * Math.cos(lat * DEG)), latitude: lat - horiz * Math.cos(hd * DEG) / 111320, z: h + up }),
@@ -1834,20 +1903,18 @@ function lookAt(lat, lon, h, range, pitch = 38) {
 }
 async function frameSite(key) {
   const L = sites[key].loc; if (!L) return;
-  updatePadding();
   if (L.h == null) L.h = await groundAt(L.lat, L.lon);
-  lookAt(L.lat, L.lon, L.h, L.range || 1800);
+  lookAt(L.lat, L.lon, L.h, L.range || 1800, 38, panelInsets());
 }
 /** Frame both locations: centre on their midpoint, far enough back that both sit comfortably in view. */
 async function frameBoth() {
   const A = sites.A.loc, B = sites.B.loc; if (!A || !B) return;
-  updatePadding();
   if (A.h == null) A.h = await groundAt(A.lat, A.lon);
   if (B.h == null) B.h = await groundAt(B.lat, B.lon);
   const d = distM(A, B);
   const pitch = d > 60000 ? 60 : d > 15000 ? 48 : 38;
   const range = Math.min(1.8e6, Math.max(1500, d * 1.35 + 600));
-  lookAt((A.lat + B.lat) / 2, (A.lon + B.lon) / 2, (A.h + B.h) / 2, range, pitch);
+  lookAt((A.lat + B.lat) / 2, (A.lon + B.lon) / 2, (A.h + B.h) / 2, range, pitch, panelInsets());
 }
 function updateZoomButtons() {
   $("zoom-a").disabled = !sites.A.loc;
@@ -1868,7 +1935,7 @@ function labelSite(S) {
 view.on("click", async (ev) => {
   let hit = null;
   try {
-    const res = await view.hitTest(ev, { exclude: [probeLayer] });
+    const res = await view.hitTest(ev, { exclude: [probeLayer, markerLayer] });
     const r = res.results.find((x) => x.mapPoint);
     hit = r ? r.mapPoint : null;
   } catch (e) {}
@@ -2015,11 +2082,11 @@ async function goToPlace(r, key = "A") {
   const h = await groundAt(r.lat, r.lon);
   if (!S.loc || S.loc.lat !== r.lat || S.loc.lon !== r.lon) return; // superseded
   S.loc.h = h;
-  S.place.geometry = new Point({ longitude: r.lon, latitude: r.lat, z: h + 2 });
+  S.place.geometry = sitePoint(r.lat, r.lon);
   labelSite(S);
   showGraphic(S.place, siteVisible(S));
   const other = sites[key === "A" ? "B" : "A"];
-  if (compare.open && other.loc) frameBoth(); else lookAt(r.lat, r.lon, h, range);
+  if (compare.open && other.loc) frameBoth(); else lookAt(r.lat, r.lon, h, range, 38, panelInsets());
   if (key === "A" && isPhone && !compare.open && $("panel").classList.contains("collapsed")) setCollapsed(false);
   runProbe(r.lat, r.lon, r.kind === "point" ? undefined : r.name, key);
 }
@@ -2041,6 +2108,7 @@ function scheduleShadowGrid(force) {
 }
 
 async function buildShadowGrid(force) {
+  if (!detailOn()) return; // no cast shadows when zoomed out past 1:18,000
   const { lat: lat0, lon: lon0, ground } = viewCentre();
   if (!(lon0 >= 166 && lon0 <= 179 && lat0 >= -47.8 && lat0 <= -34)) { shadow.grid = null; shadowNode.requestRender(); return; }
   const agl = Math.max(50, view.camera.position.z - (ground ?? haze.ground ?? 0));
@@ -2241,7 +2309,7 @@ const ShadowNode = RenderNode.createSubclass({
       gl.bindTexture(gl.TEXTURE_2D, G.far); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, g.N, g.N, 0, gl.RED, gl.FLOAT, g.far);
       shadow.uploadedVer = g.ver;
     }
-    let on = shadow.on && g ? 1 : 0, sun = [0, 0, -1], A = [1, 0, 0, 0, 1, 0, 0, 0, 1], eye = [0, 0, 0];
+    let on = shadow.on && g && detailOn() ? 1 : 0, sun = [0, 0, -1], A = [1, 0, 0, 0, 1, 0, 0, 0, 1], eye = [0, 0, 0];
     const invP = invert4(cam.projectionMatrix);
     if (on && invP) {
       const sp = solar(currentDate(), g.lat0, g.lon0), el = sp.app * DEG, az = sp.az * DEG;
@@ -2290,6 +2358,27 @@ $("t-range").addEventListener("input", (e) => { shadow.rangeKm = +e.target.value
 $("t-dark").addEventListener("input", (e) => { shadow.dark = +e.target.value / 100; $("o-dark").textContent = shadow.dark.toFixed(2); shadowNode.requestRender(); });
 view.when(() => scheduleShadowGrid(true));
 window.__shadow = { shadow, shadowNode, buildShadowGrid };
+// Crossing 1:18,000 switches buildings and cast shadows on or off straight away.
+reactiveUtils.watch(() => detailOn(), (on) => { scheduleBuildings(); if (on) scheduleShadowGrid(true); shadowNode.requestRender(); });
+
+/* ---------------- Zoom buttons and scale bar ---------------- */
+function zoomBy(f) { view.goTo({ scale: view.scale * f }, { duration: 350 }).catch(() => {}); }
+$("zoom-in").addEventListener("click", () => zoomBy(0.5));
+$("zoom-out").addEventListener("click", () => zoomBy(2));
+/** Google-Maps-style scale bar: a round length that fits in ~90 px, plus the map scale (1:n) at the view centre. */
+function updateScaleBar() {
+  const sc = view.scale;
+  if (!Number.isFinite(sc) || sc <= 0) return;
+  const mpp = sc * 0.0254 / 96; // ArcGIS scale assumes 96 dpi
+  const maxM = mpp * 90, p10 = 10 ** Math.floor(Math.log10(maxM));
+  const nice = [5, 2, 1].map((k) => k * p10).find((v) => v <= maxM) || p10;
+  $("sb-line").style.width = `${Math.max(16, Math.round(nice / mpp))}px`;
+  $("sb-label").textContent = nice >= 1000 ? `${nice / 1000} km` : `${nice} m`;
+  const sig = 10 ** Math.max(0, Math.floor(Math.log10(sc)) - 1); // two significant figures
+  $("sb-ratio").textContent = `1:${(Math.round(sc / sig) * sig).toLocaleString("en-NZ")}`;
+}
+onCamera.push(updateScaleBar);
+reactiveUtils.watch(() => view.scale, () => updateScaleBar());
 
 /* ---------------- 3D compass ---------------- */
 const compassDisc = $("compass-disc"), compassSun = $("compass-sun"), compassRead = $("compass-read");
@@ -2343,7 +2432,7 @@ view.when(() => {
   readCamera(); updateCompass(); updateHaze(); updateHazeGround(); scheduleBuildings(); applyTime();
 });
 // Exposed for testing from the console.
-Object.assign(window, { atarangi: { view, map, state, bld, haze, flyTo, runProbe, updateBuildings, viewCentre, applyTime, setWxHaze: updateHaze, sites, setCompare, goToPlace, frameSite, frameBoth } });
+Object.assign(window, { atarangi: { view, map, state, bld, haze, flyTo, runProbe, updateBuildings, viewCentre, applyTime, setWxHaze: updateHaze, sites, setCompare, goToPlace, frameSite, frameBoth, shadow: window.__shadow } });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => updateProbe());
 </script>
 </body>
